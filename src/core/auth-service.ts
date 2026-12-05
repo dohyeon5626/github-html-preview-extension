@@ -13,18 +13,17 @@ export const isOauthTokenEnable = async (): Promise<boolean> => {
 }
 
 export const getHtmlPreviewPageUrl = async (url: string, user: string, repo: string): Promise<string> => {
+    const PREVIEW_BASE = "https://github-html-preview.dohyeon5626.com";
+    
     const data = await getData([StorageType.GITHUB_OAUTH_TOKEN, StorageType.INPUT_TOKEN]);
-
-    const tokenList = [];
-    if (data[StorageType.GITHUB_OAUTH_TOKEN]) {
-        tokenList.push(data[StorageType.GITHUB_OAUTH_TOKEN]);
-    }
-    if (data[StorageType.INPUT_TOKEN] && data[StorageType.INPUT_TOKEN] != "") {
-        tokenList.push(data[StorageType.INPUT_TOKEN]);
-    }
-
-    if (tokenList.length === 0)
-        return `https://github-html-preview.dohyeon5626.com/?${url}`
-    else
-        return `https://github-html-preview.dohyeon5626.com/?${url}&${await getProxyToken(user, repo, tokenList)}&${new Date().getTime()}`
+    
+    const tokenList = [
+      data[StorageType.GITHUB_OAUTH_TOKEN],
+      data[StorageType.INPUT_TOKEN],
+    ].filter(Boolean);
+    
+    if (!tokenList.length) return `${PREVIEW_BASE}/?${url}`;
+    
+    const proxyToken = await getProxyToken(user, repo, tokenList);
+    return `${PREVIEW_BASE}/?${url}&${proxyToken}&${Date.now()}`;
 }
